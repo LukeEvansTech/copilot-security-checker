@@ -1,4 +1,4 @@
-function Get-CopilotSensitivityCoverage {
+function Get-CopilotSensitivityLabel {
     <#
     .SYNOPSIS
         Counts the enabled sensitivity labels that Microsoft Graph returns.
@@ -17,7 +17,7 @@ function Get-CopilotSensitivityCoverage {
         SensitivityLabels.Read.All. Signed in as a user, the list may be shorter.
 
     .EXAMPLE
-        Get-CopilotSensitivityCoverage
+        Get-CopilotSensitivityLabel
 
     .OUTPUTS
         PSCustomObject with Status, LabelCount, Labels.
@@ -33,7 +33,7 @@ function Get-CopilotSensitivityCoverage {
     } catch {
         return [PSCustomObject]@{
             PSTypeName = 'CopilotSecurityChecker.Check'
-            CheckName  = 'SensitivityCoverage'
+            CheckName  = 'SensitivityLabels'
             Status     = 'Unknown'
             Message    = "Could not list sensitivity labels: $($_.Exception.Message)"
             LabelCount = 0
@@ -73,7 +73,7 @@ function Get-CopilotSensitivityCoverage {
 
     [PSCustomObject]@{
         PSTypeName = 'CopilotSecurityChecker.Check'
-        CheckName  = 'SensitivityCoverage'
+        CheckName  = 'SensitivityLabels'
         Status     = $status
         Message    = $message
         LabelCount = $labelList.Count

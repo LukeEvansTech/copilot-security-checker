@@ -1,7 +1,7 @@
 # Zensical Configuration — copilot-security-checker
 [project]
 site_name = "copilot-security-checker"
-site_description = "PowerShell module to assess Microsoft 365 Copilot readiness and ongoing security posture"
+site_description = "PowerShell module that checks which sensitivity labels are enabled in a Microsoft 365 tenant"
 site_author = "Luke Evans"
 site_url = "https://lukeevanstech.github.io/copilot-security-checker/"
 copyright = "Copyright © 2026 Luke Evans"
@@ -49,6 +49,5 @@ Home = "index.md"
 [[project.nav]]
 "Cmdlets" = [
   { "Test-CopilotReadiness" = "cmdlets/test-copilotreadiness.md" },
-  { "Get-CopilotOversharingRisk" = "cmdlets/get-copilotoversharingrisk.md" },
-  { "Get-CopilotSensitivityCoverage" = "cmdlets/get-copilotsensitivitycoverage.md" }
+  { "Get-CopilotSensitivityLabel" = "cmdlets/get-copilotsensitivitylabel.md" }
 ]

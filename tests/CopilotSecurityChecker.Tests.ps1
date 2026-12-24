@@ -8,13 +8,11 @@ BeforeAll {
 Describe 'CopilotSecurityChecker module manifest' {
     It 'has the expected exported functions' {
         $module = Get-Module CopilotSecurityChecker
-        $module.ExportedFunctions.Keys | Should -Contain 'Test-CopilotReadiness'
-        $module.ExportedFunctions.Keys | Should -Contain 'Get-CopilotOversharingRisk'
-        $module.ExportedFunctions.Keys | Should -Contain 'Get-CopilotSensitivityCoverage'
+        $module.ExportedFunctions.Keys | Sort-Object | Should -Be @('Get-CopilotSensitivityLabel', 'Test-CopilotReadiness')
     }
 }
 
-Describe 'Get-CopilotSensitivityCoverage' {
+Describe 'Get-CopilotSensitivityLabel' {
     Context 'when no Graph context is available' {
         BeforeAll {
             Mock -ModuleName CopilotSecurityChecker Invoke-MgGraphRequest {
@@ -23,7 +21,7 @@ Describe 'Get-CopilotSensitivityCoverage' {
         }
 
         It 'returns Status = Unknown rather than throwing' {
-            $result = Get-CopilotSensitivityCoverage
+            $result = Get-CopilotSensitivityLabel
             $result.Status     | Should -Be 'Unknown'
             $result.LabelCount | Should -Be 0
         }
@@ -37,7 +35,7 @@ Describe 'Get-CopilotSensitivityCoverage' {
         }
 
         It 'returns Status = Fail' {
-            $result = Get-CopilotSensitivityCoverage
+            $result = Get-CopilotSensitivityLabel
             $result.Status     | Should -Be 'Fail'
             $result.LabelCount | Should -Be 0
         }
@@ -67,14 +65,14 @@ Describe 'Get-CopilotSensitivityCoverage' {
         }
 
         It 'calls the supported endpoint' {
-            Get-CopilotSensitivityCoverage
+            Get-CopilotSensitivityLabel
             Should -Invoke -ModuleName CopilotSecurityChecker Invoke-MgGraphRequest -Times 1 -Exactly -ParameterFilter {
                 $Uri -eq '/v1.0/security/dataSecurityAndGovernance/sensitivityLabels'
             }
         }
 
         It 'counts each usable label once, in priority order' {
-            $result = Get-CopilotSensitivityCoverage
+            $result = Get-CopilotSensitivityLabel
             $result.Status | Should -Be 'Pass'
             $result.LabelCount | Should -Be 3
             $result.Labels.Name | Should -Be @('Public', 'Internal', 'Staff')
@@ -94,9 +92,42 @@ Describe 'Get-CopilotSensitivityCoverage' {
         }
 
         It 'returns Status = Warn' {
-            $result = Get-CopilotSensitivityCoverage
+            $result = Get-CopilotSensitivityLabel
             $result.Status | Should -Be 'Warn'
             $result.LabelCount | Should -Be 2
         }
+    }
+}
+
+Describe 'Test-CopilotReadiness' {
+    It 'throws when not connected to Graph' {
+        Mock -ModuleName CopilotSecurityChecker Get-MgContext { }
+        { Test-CopilotReadiness } | Should -Throw '*Connect-MgGraph*'
+    }
+
+    It 'reports the label check and names what it did not check' {
+        Mock -ModuleName CopilotSecurityChecker Get-MgContext { @{ TenantId = 'contoso' } }
+        Mock -ModuleName CopilotSecurityChecker Invoke-MgGraphRequest { @{ value = @() } }
+
+        $report = Test-CopilotReadiness
+        $report.Tenant | Should -Be 'contoso'
+        $report.Overall | Should -Be 'Fail'
+        $report.Checks.CheckName | Should -Be 'SensitivityLabels'
+        $report.NotChecked | Should -Be @(
+            'Labels published to users'
+            'Labels applied to files and email'
+            'SharePoint oversharing'
+            'Restricted Content Discovery'
+            'Purview audit logging'
+        )
+    }
+
+    It 'takes the overall result from the check' {
+        Mock -ModuleName CopilotSecurityChecker Get-MgContext { @{ TenantId = 'contoso' } }
+        Mock -ModuleName CopilotSecurityChecker Invoke-MgGraphRequest {
+            @{ value = @(1..3 | ForEach-Object { @{ id = "$_"; name = "Label $_"; isEnabled = $true } }) }
+        }
+
+        (Test-CopilotReadiness).Overall | Should -Be 'Pass'
     }
 }
