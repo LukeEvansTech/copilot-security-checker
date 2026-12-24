@@ -1,7 +1,7 @@
 # Zensical Configuration — copilot-security-checker
 [project]
 site_name = "copilot-security-checker"
-site_description = "PowerShell module that checks which sensitivity labels are enabled in a Microsoft 365 tenant"
+site_description = "PowerShell module that checks labels, sharing, audit logging and Restricted Content Discovery for Microsoft 365 Copilot"
 site_author = "Luke Evans"
 site_url = "https://lukeevanstech.github.io/copilot-security-checker/"
 copyright = "Copyright © 2026 Luke Evans"
@@ -49,5 +49,8 @@ Home = "index.md"
 [[project.nav]]
 "Cmdlets" = [
   { "Test-CopilotReadiness" = "cmdlets/test-copilotreadiness.md" },
-  { "Get-CopilotSensitivityLabel" = "cmdlets/get-copilotsensitivitylabel.md" }
+  { "Get-CopilotSensitivityLabel" = "cmdlets/get-copilotsensitivitylabel.md" },
+  { "Get-CopilotTenantSharing" = "cmdlets/get-copilottenantsharing.md" },
+  { "Get-CopilotAuditLogging" = "cmdlets/get-copilotauditlogging.md" },
+  { "Get-CopilotRestrictedSite" = "cmdlets/get-copilotrestrictedsite.md" }
 ]
