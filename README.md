@@ -4,7 +4,7 @@ A PowerShell module for assessing a Microsoft 365 tenant's readiness for, and on
 
 The module focuses on the controls that materially change Copilot's blast radius:
 
-- Sensitivity-label coverage on the content Copilot will ground on.
+- Sensitivity labels enabled in the tenant.
 - SharePoint oversharing risk (anyone-links, broad permissions).
 - Restricted SharePoint search status.
 - Microsoft Purview audit logging readiness for Copilot interactions.
@@ -26,9 +26,11 @@ Import-Module ./src/CopilotSecurityChecker.psd1
 ## Quick start
 
 ```powershell
-Connect-MgGraph -Scopes 'Sites.Read.All','InformationProtectionPolicy.Read','AuditLog.Read.All'
+Connect-MgGraph -Scopes 'Sites.Read.All','SensitivityLabel.Read','AuditLog.Read.All'
 Test-CopilotReadiness | Format-List
 ```
+
+An administrator must consent to `SensitivityLabel.Read`. Microsoft documents a full tenant list only for [app-only sign-in with `SensitivityLabels.Read.All`](https://learn.microsoft.com/graph/api/tenantdatasecurityandgovernance-list-sensitivitylabels#permissions). Signed in as a user, the module may see fewer labels.
 
 ## Cmdlets
 
@@ -36,7 +38,7 @@ Test-CopilotReadiness | Format-List
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `Test-CopilotReadiness`          | High-level orchestrator. Runs the sub-checks below and returns a single readiness object with traffic-light scoring. |
 | `Get-CopilotOversharingRisk`     | Counts SharePoint sites with anyone-link sharing enabled or broad permission grants.                                 |
-| `Get-CopilotSensitivityCoverage` | Returns the percentage of items in scope that carry a sensitivity label (sampled per workload).                      |
+| `Get-CopilotSensitivityCoverage` | Counts the sensitivity labels enabled in the tenant. It does not measure how many files carry one.                   |
 
 Each cmdlet supports `-Verbose` for diagnostic output.
 

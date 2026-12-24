@@ -8,7 +8,7 @@ function Test-CopilotReadiness {
         report object with overall readiness and per-check status.
 
         Connect to Microsoft Graph first:
-            Connect-MgGraph -Scopes 'Sites.Read.All','InformationProtectionPolicy.Read','AuditLog.Read.All'
+            Connect-MgGraph -Scopes 'Sites.Read.All','SensitivityLabel.Read','AuditLog.Read.All'
 
     .PARAMETER SharePointSampleSize
         Number of SharePoint sites to sample for sharing analysis. Defaults to 25.
