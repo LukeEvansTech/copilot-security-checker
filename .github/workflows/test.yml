@@ -21,7 +21,7 @@ concurrency:
 jobs:
   pester:
     name: Pester
-    # ubuntu-latest only, unlike purview-dlp-export's three-OS matrix. All four
+    # ubuntu-latest only, unlike purview-dlp-export's three-OS matrix. The
     # tests mock the Graph transport, so there is no OS-dependent behaviour for
     # a matrix to find -- and on a private repo macOS minutes bill at 10x and
     # Windows at 2x. Add the matrix if genuinely cross-platform code lands.
@@ -82,8 +82,8 @@ jobs:
 
   parse:
     name: Parse-check scripts
-    # Only Get-CopilotSensitivityCoverage has assertions today, so the other two
-    # public functions are entirely uncovered. Parsing every file at least
+    # Pester only covers what its tests reach, and it cannot say why a file failed
+    # to load. Parsing every file separately names the file, and
     # guarantees a syntax error cannot merge.
     runs-on: ubuntu-latest
     timeout-minutes: 10

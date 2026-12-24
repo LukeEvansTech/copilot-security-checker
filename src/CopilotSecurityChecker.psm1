@@ -12,6 +12,5 @@ foreach ($file in $publicFunctions) {
 
 Export-ModuleMember -Function @(
     'Test-CopilotReadiness',
-    'Get-CopilotOversharingRisk',
-    'Get-CopilotSensitivityCoverage'
+    'Get-CopilotSensitivityLabel'
 )

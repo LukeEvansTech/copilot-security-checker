@@ -1,49 +1,46 @@
 function Test-CopilotReadiness {
     <#
     .SYNOPSIS
-        Runs a battery of Copilot security-readiness checks and returns a consolidated report.
+        Runs the module's checks and returns one report.
 
     .DESCRIPTION
-        Calls the individual Get- and Test- cmdlets, aggregates their results, and emits a single
-        report object with overall readiness and per-check status.
+        There is one check today, Get-CopilotSensitivityLabel. The NotChecked property lists the
+        areas that matter for Copilot and are not covered, so a Pass is not mistaken for a full
+        readiness result.
 
         Connect to Microsoft Graph first:
-            Connect-MgGraph -Scopes 'Sites.Read.All','SensitivityLabel.Read','AuditLog.Read.All'
-
-    .PARAMETER SharePointSampleSize
-        Number of SharePoint sites to sample for sharing analysis. Defaults to 25.
+            Connect-MgGraph -Scopes 'SensitivityLabel.Read'
 
     .EXAMPLE
         Test-CopilotReadiness | Format-List
 
     .OUTPUTS
-        PSCustomObject with properties: GeneratedAt, Tenant, Overall, Checks (array).
+        PSCustomObject with properties: GeneratedAt, Tenant, Overall, Checks (array), NotChecked (array).
     #>
     [CmdletBinding()]
-    param(
-        [int]$SharePointSampleSize = 25
-    )
+    param()
 
     $context = Get-MgContext -ErrorAction SilentlyContinue
     if (-not $context) {
         throw 'Not connected to Microsoft Graph. Run Connect-MgGraph first.'
     }
 
-    Write-Verbose "Running readiness checks for tenant $($context.TenantId)"
+    Write-Verbose "Running checks for tenant $($context.TenantId)"
 
-    $checks = @(
-        Get-CopilotOversharingRisk -SampleSize $SharePointSampleSize
-        Get-CopilotSensitivityCoverage
-    )
-
-    $statusOrder = @{ 'Pass' = 0; 'Warn' = 1; 'Fail' = 2; 'Unknown' = 3 }
-    $worst = ($checks.Status | Sort-Object { $statusOrder[$_] } -Descending)[0]
+    $labels = Get-CopilotSensitivityLabel
 
     [PSCustomObject]@{
         PSTypeName  = 'CopilotSecurityChecker.Report'
         GeneratedAt = (Get-Date).ToUniversalTime()
         Tenant      = $context.TenantId
-        Overall     = $worst
-        Checks      = $checks
+        Overall     = $labels.Status
+        Checks      = @($labels)
+        NotChecked  = @(
+            'Labels published to users'
+            'Labels applied to files and email'
+            'SharePoint oversharing'
+            'Restricted Content Discovery'
+            'Purview audit logging'
+        )
     }
 }
