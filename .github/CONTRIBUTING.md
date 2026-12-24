@@ -1,23 +1,30 @@
 # Contributing
 
-Thanks for your interest in contributing to the **PSReddit Project**.
+Thanks for helping with copilot-security-checker. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Whether it's a bug report, new feature, correction, or additional documentation, your feedback and contributions are appreciated.
+## Reporting a problem
 
-Please read through this document before submitting any issues or pull requests to ensure all the necessary information is provided to effectively respond to your bug report or contribution.
+Open an issue with the cmdlet name, your PowerShell version, and the result you expected. Remove anything that identifies a person, a site or your tenant first.
 
-Please note there is a code of conduct, please follow it in all your interactions with the project.
+The module has only been run against made-up responses. If you run it in a live tenant, please say whether the result was right.
 
-## Reporting Bugs/Feature Requests
+## Adding or changing a check
 
-## Contributing via Pull Requests
+Each check needs:
 
-## Finding contributions to work on
+1. A function in `src/Public/`, exported in both `src/CopilotSecurityChecker.psd1` and `src/CopilotSecurityChecker.psm1`.
+2. Tests in `tests/` with mocked responses, including a bad one that must not pass.
+3. A page in `docs/docs/cmdlets/`, an entry in `docs/zensical.toml` and a row in the `README.md` table.
+4. A link to the Microsoft Learn page for the setting it reads.
 
-## Code of Conduct
+Return `Unknown` when the setting cannot be read, never `Pass`. Say in the message what was read. Take an area off the `NotChecked` list in `Test-CopilotReadiness` only when its check is in.
 
-This project has a [Code of Conduct](CODE_OF_CONDUCT.md).
+Then run the tests. They need Pester 5 and `Microsoft.Graph.Authentication` but no sign-in, and they also run on every pull request:
+
+```powershell
+Invoke-Pester ./tests
+```
 
 ## Licensing
 
-See the [LICENSE](LICENSE.txt) file for our project's licensing.
+Contributions are released under the [MIT licence](../LICENSE).

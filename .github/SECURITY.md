@@ -2,11 +2,7 @@
 
 ## Reporting a Vulnerability
 
-<!--- Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a reported vulnerability, what to expect if the vulnerability is accepted or declined, etc. -->
-
-If you discover a vulnerability in PSReddit, please follow the _following process_:
+If you discover a vulnerability in copilot-security-checker, please follow the _following process_:
 
 1. Open a generic bug issue advising you have discovered a vulnerability.
    - Avoid sharing specifics or details of the vulnerability in an open GitHub issue.
