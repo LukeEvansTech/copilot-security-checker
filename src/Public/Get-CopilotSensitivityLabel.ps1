@@ -30,6 +30,10 @@ function Get-CopilotSensitivityLabel {
 
     try {
         $response = Invoke-MgGraphRequest -Method GET -Uri '/v1.0/security/dataSecurityAndGovernance/sensitivityLabels' -ErrorAction Stop
+        # A tenant without labels returns an empty list. No list at all says nothing about the tenant.
+        if ($response['value'] -isnot [System.Collections.IList]) {
+            throw 'Microsoft Graph returned no label list.'
+        }
     } catch {
         return [PSCustomObject]@{
             PSTypeName = 'CopilotSecurityChecker.Check'

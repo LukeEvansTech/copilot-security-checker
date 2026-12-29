@@ -47,6 +47,22 @@ Describe 'Get-CopilotSensitivityLabel' {
         }
     }
 
+    Context 'when the response holds no label list' {
+        It 'returns Status = Unknown for <Case>' -ForEach @(
+            @{ Case = 'an empty object'; Response = @{} }
+            @{ Case = 'a null value'; Response = @{ value = $null } }
+            @{ Case = 'a value that is not a list'; Response = @{ value = @{ id = '1'; isEnabled = $true } } }
+            @{ Case = 'no response'; Response = $null }
+        ) {
+            Mock -ModuleName CopilotSecurityChecker Invoke-MgGraphRequest { $Response }
+            $result = Get-CopilotSensitivityLabel
+            $result.Status     | Should -Be 'Unknown'
+            $result.Message    | Should -BeLike 'Could not list sensitivity labels: *'
+            $result.LabelCount | Should -Be 0
+            @($result.Labels).Count | Should -Be 0
+        }
+    }
+
     Context 'when labels are configured' {
         BeforeAll {
             Mock -ModuleName CopilotSecurityChecker Invoke-MgGraphRequest {
@@ -260,6 +276,16 @@ Describe 'Test-CopilotReadiness' {
     ) {
         Use-CheckStatus -Status $Status
         (Test-CopilotReadiness).Overall | Should -Be $Expected
+    }
+
+    It 'still runs the other checks when the label response holds no list' {
+        Mock -ModuleName CopilotSecurityChecker Get-CopilotTenantSharing { [PSCustomObject]@{ CheckName = 'Sharing'; Status = 'Pass' } }
+        Mock -ModuleName CopilotSecurityChecker Get-CopilotAuditLogging { [PSCustomObject]@{ CheckName = 'Audit'; Status = 'Pass' } }
+        Mock -ModuleName CopilotSecurityChecker Invoke-MgGraphRequest { @{ value = $null } }
+        $report = Test-CopilotReadiness
+        $report.Checks.CheckName | Should -Be @('SensitivityLabels', 'Sharing', 'Audit')
+        $report.Checks[0].Status | Should -Be 'Unknown'
+        $report.Overall | Should -Be 'Unknown'
     }
 
     It 'names what it did not check' {
